@@ -111,7 +111,7 @@ async function showLesson() {
   <section>${H("돌려 쓰는 문장 틀")}<p class="how">다른 주제에도 그대로 쓸 수 있어요.</p>
     ${L_.patterns.map(p => `<div class="pat"><p class="p" lang="en">${esc(p.p)}</p><p class="m">${esc(p.ko)}</p>${lines(p.ex)}</div>`).join("")}
     ${L_.fillers?.length ? `<h3>막힐 때 시간 버는 말</h3>${L_.fillers.map(f => L({ en: f.en, ko: `${f.ko} ${f.when}`, a: f.a })).join("")}` : ""}</section>
-  <section>${H(`필수 단어 ${L_.vocab.length}개`)}<p class="how">${exam ? "이번 주 단어에서 골랐어요. 뜻을 떠올린 뒤 눌러 확인하세요." : "단어를 누르면 소리가 나요. 예문까지 소리 내어 읽으세요."}</p>
+  <section>${H(`필수 단어 ${L_.vocab.length}개`)}<p class="how">${exam ? "그동안 배운 단어에서 골랐어요. 뜻을 떠올린 뒤 눌러 확인하세요." : "단어를 누르면 소리가 나요. 예문까지 소리 내어 읽으세요."}</p>
     <button type="button" class="act" id="quiz">${exam ? "뜻 보기" : "뜻 가리고 시험 보기"}</button>
     <ul class="words ${exam ? "quiz" : ""}" id="sw">${L_.vocab.map(v => `<li><button type="button" class="w" data-a="${v.a || ""}"><span class="t" lang="en">${esc(v.w)}</span><span class="m">${esc(v.ko)}</span></button>${L({ en: v.en, ko: v.exko, a: v.xa })}</li>`).join("")}</ul></section>
   <section>${H("발음 고치기")}${L_.sound.map(s => L({ en: s.en, ko: s.tip, a: s.a })).join("")}</section>
