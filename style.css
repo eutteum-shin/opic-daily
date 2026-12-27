@@ -71,6 +71,8 @@ details .in{padding:6px 4px 10px 0}
 .gauge{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .gauge i{display:block;height:100%;width:0;background:var(--shade)}
 .end{text-align:center}
+.wk .act{justify-self:start;margin-top:2px;padding:8px 14px;font-size:14px}
+a.act{color:var(--ink);text-decoration:none;text-align:center}
 .end .act{display:block;width:100%;margin:12px 0 0;padding:15px}
 
 #bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:#fff}
@@ -89,3 +91,9 @@ details .in{padding:6px 4px 10px 0}
 .pan.done{background:var(--c);color:#fff}
 .pan.now{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
 @media (prefers-reduced-motion:no-preference){.pan.fresh{animation:fill .9s ease-out}@keyframes fill{from{background:var(--sheet);transform:scale(.8)}}}
+.rule{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px;background:var(--sheet);padding-bottom:22px}
+.rule p{margin:0 0 12px;font-size:15.5px}
+.rule .no,.rule .yes{margin:14px 0 4px 14px}
+.rule .no b,.rule .yes b{display:block;font-size:14px;font-weight:650}
+.rule .no b{color:var(--soft)}.rule .yes b{color:var(--shade)}
+.rule .no span{font-family:var(--en);font-size:17px;color:var(--soft);text-decoration:line-through;text-decoration-thickness:1px}

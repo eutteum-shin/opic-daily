@@ -101,9 +101,13 @@ async function showLesson() {
     <div id="sq">${lines(L_.question.lines)}</div>${listen("#sq", "질문 듣기")}<p class="note">${esc(L_.question.intent)}</p></section>
   <section>${H("답변 뼈대 잡기")}<p class="how">문장을 외우기 전에 이 순서부터 머리에 넣으세요.</p>
     <ol class="steps">${L_.steps.map(s => `<li><strong>${esc(s.label)}</strong><span>${esc(s.tip)}</span></li>`).join("")}</ol></section>
+  <section>${H("요점부터 말하기")}<p class="how">첫 20초에 무엇을, 어떤 느낌으로, 왜 그런지 말하세요. 긴 답변이 어려운 날은 이 두 문장으로 시작해서 예시 하나만 붙여도 돼요.</p>
+    <div id="sm">${lines(L_.coach.mp)}</div>${listen("#sm", "요점 듣기")}</section>
   <section>${H("한 문장씩 따라 하기")}<p class="how">${TYPE_HOW} 듣고 바로 똑같이 따라 하세요.</p>
     <div id="sa">${answer}</div>${listen("#sa", "답변 전체 듣기")}
     ${L_.swap?.length ? `<h3>내 이야기로 바꿔 말하기</h3><p class="how">통째로 외운 티가 나면 감점이에요. 한두 문장은 이렇게 바꿔 보세요.</p>${lines(L_.swap)}` : ""}</section>
+  <section class="rule">${H("오늘의 실전 비법")}<h3>${esc(L_.coach.rule.title)}</h3><p>${esc(L_.coach.rule.body)}</p>
+    ${L_.coach.rule.no ? `<p class="no"><b>이렇게 하면 아까워요</b><span lang="en">${esc(L_.coach.rule.no)}</span></p><p class="yes"><b>이렇게 해 보세요</b></p>` : ""}${lines(L_.coach.rule.yes)}</section>
   <section>${H("안 보고 말해 보기")}<p class="how">뼈대만 떠올리면서 60초를 채워 보세요. 틀려도 멈추지 마세요.</p>${timerHtml("t1", 60)}</section>
   <section>${H(exam ? "이어지는 시험 문제" : "이어서 나오는 질문")}<p class="how">${exam ? "답변을 열기 전에 먼저 소리 내어 답하세요." : "시험은 같은 주제로 2~3문제가 연달아 나와요."}</p>
     ${L_.followups.map((f, i) => `<h3>${esc(f.type)}</h3><div id="fq${i}">${lines(f.q)}</div>${listen("#fq" + i, "질문 듣기")}
@@ -117,8 +121,26 @@ async function showLesson() {
   <section>${H("발음 고치기")}${L_.sound.map(s => L({ en: s.en, ko: s.tip, a: s.a })).join("")}</section>
   <section class="end">${H("오늘의 한 문장")}<p class="how">내일 아침에 다시 물어볼게요.</p>${L(L_.key)}
     <button type="button" class="act main" id="done">${store.get("done", []).includes(day) ? "오늘 공부 완료됨" : "오늘 공부 완료"}</button>
+    ${bookBtn(Math.ceil(day / 7), "이번 주 교재 PDF 받기")}
     <a class="ext" href="${link(0)}">84일 팔레트 보기</a></section>`;
   bar.hidden = false; setHide(store.get("hide", "")); applyRate(); loadAudio();
+}
+
+/* ---------- 교재 PDF ---------- */
+const inKakao = /KAKAOTALK/i.test(navigator.userAgent);
+const bookBtn = (w, t) => inKakao
+  ? `<a class="act book" href="kakaotalk://web/openExternal?url=${encodeURIComponent(location.origin + location.pathname + link(day))}">${t} (기본 브라우저에서 받기)</a>`
+  : `<button type="button" class="act book" data-book="${w}">${t}</button>`;
+async function getBook(btn) {
+  const w = +btn.dataset.book, was = btn.textContent;
+  btn.disabled = true; btn.textContent = "교재를 여는 중";
+  try {
+    const url = URL.createObjectURL(new Blob([await open("b" + pad(w))], { type: "application/pdf" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: `오픽_IM3_${w}주차_교재.pdf` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    btn.textContent = was;
+  } catch (e) { console.error(e); btn.textContent = "받지 못했어요. 다시 눌러 주세요"; }
+  btn.disabled = false;
 }
 
 async function showPalette() {
@@ -130,7 +152,7 @@ async function showPalette() {
   ${idx.weeks.map((w, i) => `<div class="wk"><h2>${i + 1}주차 ${esc(w)}</h2><div class="pans">${idx.days.slice(i * 7, i * 7 + 7).map((t, j) => {
     const d = i * 7 + j + 1;
     return `<a class="pan ${done.includes(d) ? "done" : ""} ${d === last ? "now" : ""} ${d === fresh ? "fresh" : ""}" style="--c:${SHADES[i]}" href="${link(d)}" aria-label="${d}일차 ${esc(t)}${done.includes(d) ? ", 완료" : ""}" title="${esc(t)}">${d}</a>`;
-  }).join("")}</div></div>`).join("")}</div>`;
+  }).join("")}</div>${bookBtn(i + 1, `${i + 1}주차 교재 PDF 받기`)}</div>`).join("")}</div>`;
 }
 
 /* ---------- 조작 ---------- */
@@ -149,6 +171,7 @@ document.getElementById("playAll").onclick = e => {
 let ticking = 0;
 app.addEventListener("click", e => {
   const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.book) return getBook(t);
   if (t.dataset.play) return play(document.querySelectorAll(t.dataset.play + " .line"));
   if (t.id === "quiz") { const on = document.getElementById("sw").classList.toggle("quiz"); t.textContent = on ? "뜻 보기" : "뜻 가리고 시험 보기"; return; }
   if (t.id === "done") {
